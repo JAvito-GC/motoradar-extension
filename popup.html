@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      width: 300px;
+      font-family: -apple-system, system-ui, sans-serif;
+      background: #0c0e14;
+      color: #e8e8ec;
+      padding: 16px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .logo { font-size: 16px; font-weight: 700; }
+    .logo-moto { color: #e8e8ec; }
+    .logo-radar { color: #f59e0b; }
+    .version { color: #8b8fa3; font-size: 11px; }
+
+    .stats {
+      background: #151821;
+      border: 1px solid #232736;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .stat-row:last-child { margin-bottom: 0; }
+    .stat-label { color: #8b8fa3; }
+    .stat-value { font-weight: 600; }
+    .stat-value.ok { color: #22c55e; }
+    .stat-value.warn { color: #f59e0b; }
+
+    .status {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .status-ok { background: rgba(34,197,94,0.15); color: #22c55e; }
+    .status-warn { background: rgba(245,158,11,0.15); color: #f59e0b; }
+    .status-auto { background: rgba(59,130,246,0.15); color: #3b82f6; }
+
+    .api-key-section { margin-bottom: 12px; }
+    .api-key-section label {
+      display: block; font-size: 11px; color: #8b8fa3; margin-bottom: 4px;
+    }
+    .api-key-section input {
+      width: 100%;
+      background: #151821;
+      border: 1px solid #232736;
+      color: #e8e8ec;
+      padding: 6px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .api-key-section input:focus { outline: none; border-color: #f59e0b; }
+
+    button {
+      width: 100%;
+      background: #f59e0b;
+      color: #000;
+      border: none;
+      padding: 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      margin-bottom: 6px;
+    }
+    button:hover { background: #d97706; }
+    button.secondary { background: #232736; color: #e8e8ec; }
+    button.secondary:hover { background: #2a2d3a; }
+    button.motosnet { background: #22c55e; color: #000; }
+    button.motosnet:hover { background: #16a34a; }
+    button.milanuncios { background: #3b82f6; color: #fff; }
+    button.milanuncios:hover { background: #2563eb; }
+    button.stop { background: #ef4444; color: #fff; }
+    button.stop:hover { background: #dc2626; }
+
+    .divider { border-top: 1px solid #232736; margin: 12px 0; }
+
+    .crawl-progress {
+      background: #151821;
+      border: 1px solid #232736;
+      border-radius: 4px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      display: none;
+    }
+    .crawl-progress .label { color: #8b8fa3; }
+    .crawl-progress .value { color: #22c55e; font-weight: 600; }
+    .crawl-progress .value-blue { color: #3b82f6; font-weight: 600; }
+
+    .info {
+      font-size: 10px;
+      color: #8b8fa3;
+      text-align: center;
+      margin-top: 2px;
+      margin-bottom: 6px;
+    }
+    .footer {
+      text-align: center; font-size: 10px; color: #8b8fa3; margin-top: 8px;
+    }
+    .footer a { color: #f59e0b; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="logo"><span class="logo-moto">Moto</span><span class="logo-radar">Radar</span></span>
+    <span class="version">Collector v0.5</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat-row">
+      <span class="stat-label">Recogidas esta sesion</span>
+      <span class="stat-value" id="session-count">0</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">Pendientes de envio</span>
+      <span class="stat-value" id="pending-count">0</span>
+    </div>
+  </div>
+
+  <div id="status" class="status status-warn">Sin API key configurada</div>
+
+  <div class="api-key-section">
+    <label for="api-key">API Key</label>
+    <input type="password" id="api-key" placeholder="your-api-key">
+  </div>
+
+  <button id="save-key">Guardar clave</button>
+  <button id="flush-btn" class="secondary">Enviar ahora</button>
+
+  <div class="divider"></div>
+
+  <button id="motosnet-btn" class="motosnet">Crawl motos.net (enduro + trail)</button>
+  <div id="motosnet-progress" class="crawl-progress">
+    <div class="stat-row">
+      <span class="label">Filtro</span>
+      <span class="value" id="mn-filter">-</span>
+    </div>
+    <div class="stat-row">
+      <span class="label">Pagina</span>
+      <span class="value" id="mn-page">-</span>
+    </div>
+    <div class="stat-row">
+      <span class="label">Anuncios</span>
+      <span class="value" id="mn-listings">0</span>
+    </div>
+  </div>
+
+  <button id="milanuncios-btn" class="milanuncios">Crawl Milanuncios (8 busquedas)</button>
+  <div id="milanuncios-progress" class="crawl-progress">
+    <div class="stat-row">
+      <span class="label">Busqueda</span>
+      <span class="value-blue" id="ma-query">-</span>
+    </div>
+    <div class="stat-row">
+      <span class="label">Pagina</span>
+      <span class="value-blue" id="ma-page">-</span>
+    </div>
+    <div class="stat-row">
+      <span class="label">Anuncios</span>
+      <span class="value-blue" id="ma-listings">0</span>
+    </div>
+  </div>
+
+  <button id="motoocasion-btn" class="secondary">Crawl moto-ocasion</button>
+  <div id="motoocasion-progress" class="crawl-progress">
+    <div class="stat-row">
+      <span class="label">Pagina</span>
+      <span class="value" id="mo-page">-</span>
+    </div>
+    <div class="stat-row">
+      <span class="label">Anuncios</span>
+      <span class="value" id="mo-listings">0</span>
+    </div>
+  </div>
+
+  <div class="info">Cada crawl abre 1 pestana y recorre las paginas solo.</div>
+
+  <div class="divider"></div>
+
+  <button id="auto-btn" class="secondary">Abrir Wallapop</button>
+  <div class="info">Abre 2 pestanas — scrollea para recolectar.</div>
+
+  <div class="footer">
+    MotoRadar Collector
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

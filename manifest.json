@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "MotoRadar Collector",
+  "version": "0.5.0",
+  "description": "Scrapes motorcycle listings from Spanish platforms for price aggregation",
+  "permissions": ["storage", "alarms", "tabs"],
+  "host_permissions": [
+    "https://es.wallapop.com/*",
+    "https://www.wallapop.com/*",
+    "https://www.milanuncios.com/*",
+    "https://motos.coches.net/*",
+    "https://www.moto-ocasion.com/*",
+    "https://your-api.example.com/*"
+  ],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://es.wallapop.com/*", "https://www.wallapop.com/*"],
+      "js": ["content-scripts/common.js", "content-scripts/wallapop.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.milanuncios.com/*"],
+      "js": ["content-scripts/common.js", "content-scripts/milanuncios.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://motos.coches.net/*"],
+      "js": ["content-scripts/common.js", "content-scripts/motosnet.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.moto-ocasion.com/*"],
+      "js": ["content-scripts/common.js", "content-scripts/motoocasion.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": "icons/icon.svg"
+  },
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "collector@motoradar-extension"
+    }
+  }
+}
